@@ -3,12 +3,13 @@
 exports[`Footer component should render correctly 1`] = `
 <div>
   <footer
-    class="flex w-full flex-col items-center justify-center gap-1 pb-30 lg:py-3 lg:pb-0"
+    class="mt-8 flex w-full flex-col items-center justify-center gap-1 pb-30 lg:py-3"
   >
     <a
       class="link"
       data-rac=""
       data-react-aria-pressable="true"
+      data-slot="link"
       href="https://www.manuelfabri.com"
       rel="noopener noreferrer"
       tabindex="0"
@@ -28,6 +29,7 @@ exports[`Footer component should render correctly 1`] = `
         class="link"
         data-rac=""
         data-react-aria-pressable="true"
+        data-slot="link"
         href="/legal/privacy-policy"
         tabindex="0"
       >
@@ -37,6 +39,7 @@ exports[`Footer component should render correctly 1`] = `
         class="link"
         data-rac=""
         data-react-aria-pressable="true"
+        data-slot="link"
         href="/legal/terms-of-use"
         tabindex="0"
       >
@@ -46,6 +49,7 @@ exports[`Footer component should render correctly 1`] = `
         class="link"
         data-rac=""
         data-react-aria-pressable="true"
+        data-slot="link"
         href="/legal/cookie-policy"
         tabindex="0"
       >

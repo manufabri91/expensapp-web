@@ -6,7 +6,11 @@ import { useTransactionForm } from '@/components/TransactionForm/TransactionForm
 import { pauseRecurringTransaction } from '@/lib/actions/recurringTransactions';
 import { confirmTransaction, deleteTransactionById, getTransactionById } from '@/lib/actions/transactions';
 import { useAccounts } from '@/lib/providers/AccountsProvider';
-import { ProgrammedTransactionsResponse, RecurringTransactionResponse } from '@/types/dto';
+import {
+  ProgrammedTransactionsResponse,
+  RecurringTransactionResponse,
+  UpcomingTransactionSourceType,
+} from '@/types/dto';
 import { RecurrenceStatus } from '@/types/enums/recurrenceStatus';
 import { buildRecurrence } from '@/utils/testFixtures/buildRecurrence';
 import { buildUpcomingTransactionItem } from '@/utils/testFixtures/buildUpcomingTransactionItem';
@@ -84,7 +88,7 @@ const givenLists = ({
 
 const buildOneTimeItem = (overrides: Parameters<typeof buildUpcomingTransactionItem>[0] = {}) =>
   buildUpcomingTransactionItem({
-    sourceType: 'ONE_TIME',
+    sourceType: UpcomingTransactionSourceType.ONE_TIME,
     frequency: null,
     intervalDays: null,
     daysOfMonth: null,
@@ -98,7 +102,10 @@ describe('ProgrammedTransactionsSection', () => {
     mockedUseAccounts.mockReturnValue({
       accounts: [{ id: 1, name: 'Checking', currency: 'USD', accountBalance: 0, initialBalance: 0 }],
     });
-    mockedUseTransactionForm.mockReturnValue({ showRecurringTransactionForm: jest.fn(), showTransactionForm: jest.fn() });
+    mockedUseTransactionForm.mockReturnValue({
+      showRecurringTransactionForm: jest.fn(),
+      showTransactionForm: jest.fn(),
+    });
   });
 
   it('renders a payments card and an incomes card', () => {
@@ -146,7 +153,7 @@ describe('ProgrammedTransactionsSection', () => {
   it('shows all four original actions for an active recurring item', () => {
     givenLists({
       programmedTransactions: {
-        expenses: [buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 1 })],
+        expenses: [buildUpcomingTransactionItem({ sourceType: UpcomingTransactionSourceType.RECURRING, sourceId: 1 })],
         incomes: [],
       },
       recurrences: [buildRecurrence({ id: 1, status: RecurrenceStatus.ACTIVE })],
@@ -163,7 +170,7 @@ describe('ProgrammedTransactionsSection', () => {
   it('hides Pause/Resume and Cancel for a cancelled recurring item, but still allows Edit and Delete', () => {
     givenLists({
       programmedTransactions: {
-        expenses: [buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 1 })],
+        expenses: [buildUpcomingTransactionItem({ sourceType: UpcomingTransactionSourceType.RECURRING, sourceId: 1 })],
         incomes: [],
       },
       recurrences: [buildRecurrence({ id: 1, status: RecurrenceStatus.CANCELLED })],
@@ -181,7 +188,7 @@ describe('ProgrammedTransactionsSection', () => {
     (pauseRecurringTransaction as jest.Mock).mockResolvedValue(undefined);
     givenLists({
       programmedTransactions: {
-        expenses: [buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 1 })],
+        expenses: [buildUpcomingTransactionItem({ sourceType: UpcomingTransactionSourceType.RECURRING, sourceId: 1 })],
         incomes: [],
       },
       recurrences: [buildRecurrence({ id: 1, status: RecurrenceStatus.ACTIVE })],
@@ -199,7 +206,11 @@ describe('ProgrammedTransactionsSection', () => {
     givenLists({
       programmedTransactions: {
         expenses: [
-          buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 99, description: 'Orphan recurrence' }),
+          buildUpcomingTransactionItem({
+            sourceType: UpcomingTransactionSourceType.RECURRING,
+            sourceId: 99,
+            description: 'Orphan recurrence',
+          }),
         ],
         incomes: [],
       },
@@ -281,7 +292,7 @@ describe('ProgrammedTransactionsSection', () => {
         expenses: [
           buildOneTimeItem({ sourceId: 30, date: '2024-06-30T00:00:00.000Z', description: 'Late one-time' }),
           buildUpcomingTransactionItem({
-            sourceType: 'RECURRING',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
             sourceId: 1,
             date: '2024-06-10T00:00:00.000Z',
             description: 'Mid recurring',
@@ -304,7 +315,7 @@ describe('ProgrammedTransactionsSection', () => {
   it('shows "due today" and "no end date" for a recurring item due today with an open-ended schedule', () => {
     givenLists({
       programmedTransactions: {
-        expenses: [buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 1 })],
+        expenses: [buildUpcomingTransactionItem({ sourceType: UpcomingTransactionSourceType.RECURRING, sourceId: 1 })],
         incomes: [],
       },
       recurrences: [buildRecurrence({ id: 1, nextDueDate: new Date().toISOString(), endDate: null })],
@@ -319,7 +330,7 @@ describe('ProgrammedTransactionsSection', () => {
   it('shows the formatted due date and end date for a recurring item due later', () => {
     givenLists({
       programmedTransactions: {
-        expenses: [buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 1 })],
+        expenses: [buildUpcomingTransactionItem({ sourceType: UpcomingTransactionSourceType.RECURRING, sourceId: 1 })],
         incomes: [],
       },
       recurrences: [
@@ -336,7 +347,7 @@ describe('ProgrammedTransactionsSection', () => {
   it('shows "ended" for a recurring item that has no next due date left', () => {
     givenLists({
       programmedTransactions: {
-        expenses: [buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 1 })],
+        expenses: [buildUpcomingTransactionItem({ sourceType: UpcomingTransactionSourceType.RECURRING, sourceId: 1 })],
         incomes: [],
       },
       // nextDueDate is null once a recurrence's endDate has already passed - it stays visible
@@ -367,14 +378,14 @@ describe('ProgrammedTransactionsSection', () => {
       programmedTransactions: {
         expenses: [
           buildUpcomingTransactionItem({
-            sourceType: 'RECURRING',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
             sourceId: 2,
             date: null,
             description: 'Ended recurrence',
           }),
           buildOneTimeItem({ sourceId: 30, date: '2024-06-30T00:00:00.000Z', description: 'Late one-time' }),
           buildUpcomingTransactionItem({
-            sourceType: 'RECURRING',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
             sourceId: 3,
             date: null,
             description: 'Another ended recurrence',
@@ -403,7 +414,7 @@ describe('ProgrammedTransactionsSection', () => {
       programmedTransactions: {
         expenses: [
           buildUpcomingTransactionItem({
-            sourceType: 'RECURRING',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
             sourceId: 2,
             date: null,
             description: 'Ended recurrence',
@@ -426,7 +437,7 @@ describe('ProgrammedTransactionsSection', () => {
       programmedTransactions: {
         expenses: [
           buildUpcomingTransactionItem({
-            sourceType: 'RECURRING',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
             sourceId: 99,
             date: null,
             description: 'Orphan ended recurrence',
@@ -450,7 +461,11 @@ describe('ProgrammedTransactionsSection', () => {
     givenLists({
       programmedTransactions: {
         expenses: [
-          buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 5, description: 'Recurring rent' }),
+          buildUpcomingTransactionItem({
+            sourceType: UpcomingTransactionSourceType.RECURRING,
+            sourceId: 5,
+            description: 'Recurring rent',
+          }),
           buildOneTimeItem({ sourceId: 5, description: 'One-off purchase' }),
         ],
         incomes: [],

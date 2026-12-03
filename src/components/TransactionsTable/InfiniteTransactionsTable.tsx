@@ -85,7 +85,7 @@ export const InfiniteTransactionsTable = ({ noTransactionsMessage, initialData }
       </Button>
 
       <Table className="hidden md:block">
-        <Table.ScrollContainer className="max-h-120 overflow-y-auto">
+        <Table.ScrollContainer className="h-96 overflow-y-auto">
           <Table.Content aria-label={t('Generics.transaction.plural')}>
             <TransactionTableColumns />
             <Table.Body renderEmptyState={renderEmptyState}>
@@ -107,10 +107,10 @@ export const InfiniteTransactionsTable = ({ noTransactionsMessage, initialData }
       </Table>
 
       <Table className="md:hidden">
-        <Table.ScrollContainer className="max-h-120 overflow-y-auto">
+        <Table.ScrollContainer className="h-96 overflow-y-auto">
           <Table.Content aria-label={t('Generics.transaction.plural')}>
             <TransactionTableColumnsMobile />
-            <Table.Body renderEmptyState={renderEmptyState}>
+            <Table.Body className="m-2" renderEmptyState={renderEmptyState}>
               <Table.Collection items={rows}>
                 {(transaction) => (
                   <TransactionTableRowMobile

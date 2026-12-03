@@ -5,7 +5,7 @@ import { COOKIE_POLICY, PRIVACY_POLICY, TERMS_OF_USE } from '@/lib/routes';
 export const Footer = async () => {
   const t = await getTranslations('Footer');
   return (
-    <footer className="flex w-full flex-col items-center justify-center gap-1 pb-30 lg:py-3 lg:pb-0">
+    <footer className="mt-8 flex w-full flex-col items-center justify-center gap-1 pb-30 lg:py-3">
       <Link href="https://www.manuelfabri.com" target="_blank" rel="noopener noreferrer">
         ManukoDEV
       </Link>
