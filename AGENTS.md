@@ -70,6 +70,24 @@ Run /simplify before presenting code to the user.
 
 <!-- END:front-end-implementation -->
 
+<!-- BEGIN:component-internal-order -->
+
+## Standard Internal Component Order
+
+Organize components and hooks from setup through rendering:
+
+1. **External, Context, and Data Hooks** — context, router, global state, and data hooks.
+2. **Local State and Refs** — `useState`, `useReducer`, and `useRef`.
+3. **Derived State and Memoization** — values derived from props or state, plus `useMemo` and `useCallback`.
+4. **Side Effects** — `useEffect` and `useLayoutEffect`, after the state and values they depend on.
+5. **Event Handlers and Helpers** — user-event handlers and local helper functions.
+6. **Early Returns and Guards** — conditional rendering checks, after all hooks.
+7. **Main JSX Return** — the component's primary rendered UI.
+
+Keep short callbacks inline when they are clearer; extract handlers with branching or multi-step logic before the JSX return.
+
+<!-- END:component-internal-order -->
+
 <!-- BEGIN:typescript-literal-sets -->
 
 ## TypeScript Literal Sets

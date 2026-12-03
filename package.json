@@ -17,10 +17,10 @@
     "check:diff-coverage": "node scripts/check-diff-coverage.mjs"
   },
   "dependencies": {
-    "@heroui/react": "^3.2.1",
-    "@heroui/styles": "^3.2.7",
+    "@heroui/react": "^3.2.8",
+    "@heroui/styles": "^3.2.8",
     "@hookform/resolvers": "^5.9.2",
-    "@internationalized/date": "^3.12.2",
+    "@internationalized/date": "^3.12.4",
     "@number-flow/react": "^0.6.0",
     "@react-aria/ssr": "3.10.1",
     "@react-aria/visually-hidden": "3.9.1",
@@ -37,6 +37,8 @@
     "next-themes": "0.4.6",
     "postcss": "^8.5.32",
     "react": "19.2.9",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
     "react-colorful": "^5.8.1",
     "react-dom": "19.2.9",
     "react-hook-form": "^7.91.0",

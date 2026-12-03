@@ -72,7 +72,7 @@ export const ProgrammedTransactionAccordionItem = ({ item, onChanged }: Programm
     <Accordion.Item id={rowData.id}>
       <Accordion.Heading>
         <Accordion.Trigger aria-label={rowData.description}>
-          <div className="flex w-full items-center justify-between gap-3 px-2">
+          <div className="flex w-full items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Icon iconName={rowData.categoryIconName} color={rowData.categoryColor} className="size-6" />
               <div className="flex flex-col">
@@ -94,9 +94,9 @@ export const ProgrammedTransactionAccordionItem = ({ item, onChanged }: Programm
                 </div>
               )}
               <Money amount={rowData.signedAmount} currency={currency} locale={locale} className="text-md font-bold" />
-              <span className="text-muted text-sm">{getDueDateLabel(rowData.dueDate)}</span>
+              <span className="text-muted text-xs">{getDueDateLabel(rowData.dueDate)}</span>
               {rowData.kind === ProgrammedTransactionRowKind.RECURRENCE && (
-                <span className="text-muted text-sm">{getEndDateLabel(rowData.recurrence)}</span>
+                <span className="text-muted text-xs">{getEndDateLabel(rowData.recurrence)}</span>
               )}
             </div>
           </div>

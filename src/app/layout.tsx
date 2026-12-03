@@ -56,10 +56,10 @@ export default async function RootLayout({ children }: PropsWithChildren) {
       >
         <NextIntlClientProvider>
           <Providers themeProps={{ attribute: 'class', enableSystem: true }}>
-            <div className="relative flex h-screen w-screen flex-col">
+            <div className="relative flex h-screen flex-col">
               <AppProviders>
                 <Navbar />
-                <main className="container-full grow">{children}</main>
+                <main className="container-full grow p-2 md:p-8">{children}</main>
               </AppProviders>
               <Footer />
             </div>

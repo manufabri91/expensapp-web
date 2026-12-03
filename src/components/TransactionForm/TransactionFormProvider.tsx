@@ -19,10 +19,10 @@ interface TransactionFormContextProps {
 const TransactionFormContext = createContext<TransactionFormContextProps | undefined>(undefined);
 
 export const TransactionFormProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const overlayState = useOverlayState();
   const [transactionFormData, setTransactionFormData] = useState<TransactionResponse | undefined>();
   const [recurringFormData, setRecurringFormData] = useState<RecurringTransactionResponse | undefined>();
   const [formMode, setFormMode] = useState<TransactionMode>(TransactionMode.ONE_TIME);
-  const overlayState = useOverlayState();
 
   const showTransactionForm = useMemo(
     () => (transaction?: TransactionResponse) => {
@@ -66,7 +66,7 @@ export const TransactionFormProvider: React.FC<{ children: ReactNode }> = ({ chi
       }}
     >
       {children}
-      <TransactionForm />
+      {overlayState.isOpen && <TransactionForm />}
     </TransactionFormContext.Provider>
   );
 };

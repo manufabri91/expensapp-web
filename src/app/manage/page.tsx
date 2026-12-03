@@ -23,11 +23,9 @@ export default async function ManagePage() {
     <CategoryFormProvider>
       <SubcategoryFormProvider>
         <AccountFormProvider>
-          <main className="max-w-[100vw] p-6">
-            <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{t('title')}</h2>
-            <Accounts />
-            <Categories />
-          </main>
+          <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{t('title')}</h2>
+          <Accounts />
+          <Categories />
         </AccountFormProvider>
       </SubcategoryFormProvider>
     </CategoryFormProvider>

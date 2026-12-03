@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { calculatorKey, calculatorResult, createCalculator, parsePastedAmount } from '@/utils/amountCalculator';
 
-export const useAmountCalculator = (locale: string) => {
-  const [state, setState] = useState(createCalculator);
+export const useAmountCalculator = (locale: string, initialValue = 0) => {
+  const [state, setState] = useState(() => createCalculator(initialValue));
   const result = calculatorResult(state);
   const press = (key: string, replace = false) =>
     setState((previous) => {
@@ -15,6 +15,8 @@ export const useAmountCalculator = (locale: string) => {
       entry === undefined ? { ...previous, error: 'invalidPaste' } : { ...createCalculator(), entry, replace: false }
     );
   };
-  return { state, result, press, paste, reset: (value = 0) => setState(createCalculator(value)) };
+  const reset = useCallback((value = 0) => setState(createCalculator(value)), []);
+
+  return { state, result, press, paste, reset };
 };
 export type AmountCalculator = ReturnType<typeof useAmountCalculator>;
