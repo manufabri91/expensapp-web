@@ -22,6 +22,7 @@ describe('oneTimeTransactionSchema', () => {
   it('accepts a valid expense and transforms eventDate to a UTC-midnight ISO timestamp', () => {
     const result = oneTimeTransactionSchema.safeParse(validExpense);
     expect(result.success).toBe(true);
+
     if (result.success) {
       // Bare "YYYY-MM-DD" fails Jackson deserialization into the backend's OffsetDateTime field -
       // it must be a full timestamp with an offset.
@@ -29,6 +30,13 @@ describe('oneTimeTransactionSchema', () => {
       expect(result.data.categoryId).toBe(2);
       expect(result.data.subcategoryId).toBe(3);
     }
+  });
+
+  it('trims meaningful descriptions and rejects whitespace-only descriptions', () => {
+    const normalized = oneTimeTransactionSchema.parse({ ...validExpense, description: '  Groceries  ' });
+    const blank = oneTimeTransactionSchema.safeParse({ ...validExpense, description: '   ' });
+    expect(normalized.description).toBe('Groceries');
+    expect(blank.success).toBe(false);
   });
 
   it('rejects a negative amount', () => {
@@ -47,6 +55,7 @@ describe('oneTimeTransactionSchema', () => {
       description: undefined,
     });
     expect(result.success).toBe(false);
+
     if (!result.success) {
       const paths = result.error.issues.map((issue) => issue.path[0]);
       expect(paths).toEqual(expect.arrayContaining(['category', 'subcategory', 'description']));
@@ -87,6 +96,7 @@ describe('oneTimeTransactionSchema', () => {
       destinationAccount: 2,
     });
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.categoryId).toBeUndefined();
       expect(result.data.subcategoryId).toBeUndefined();
@@ -117,6 +127,7 @@ describe('recurringTransactionSchema', () => {
   it('accepts a valid interval-based recurrence', () => {
     const result = recurringTransactionSchema.safeParse(validRecurring);
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.startDate).toBe('2024-01-01T00:00:00.000Z');
       expect(result.data.endDate).toBeNull();
@@ -146,6 +157,7 @@ describe('recurringTransactionSchema', () => {
       daysOfMonth: [1, 15],
     });
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.daysOfMonth).toEqual([1, 15]);
       expect(result.data.intervalDays).toBeUndefined();
@@ -168,6 +180,7 @@ describe('recurringTransactionSchema', () => {
       endDate: new Date('2024-06-01'),
     });
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.endDate).toBe('2024-06-01T00:00:00.000Z');
     }

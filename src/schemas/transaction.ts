@@ -18,7 +18,7 @@ const baseTransactionShape = {
   destinationAccount: z.number().optional(),
   category: z.number().optional(),
   subcategory: z.number().optional(),
-  description: z.string().optional(),
+  description: z.string().trim().optional(),
   excludeFromTotals: z.boolean().default(false),
 };
 
@@ -38,14 +38,18 @@ const refineTransferOrCategoryFields = (data: BaseTransactionFields, ctx: z.Refi
     } else if (data.destinationAccount === data.account) {
       ctx.addIssue({ code: 'custom', message: 'Validation.transferSameAccount', path: ['destinationAccount'] });
     }
+
     return;
   }
+
   if (!data.category) {
     ctx.addIssue({ code: 'custom', message: 'Validation.required', path: ['category'] });
   }
+
   if (!data.subcategory) {
     ctx.addIssue({ code: 'custom', message: 'Validation.required', path: ['subcategory'] });
   }
+
   if (!data.description) {
     ctx.addIssue({ code: 'custom', message: 'Validation.required', path: ['description'] });
   }
@@ -87,12 +91,15 @@ export const recurringTransactionSchema = z
   })
   .superRefine((data, ctx) => {
     refineTransferOrCategoryFields(data, ctx);
+
     if (data.frequency === RecurrenceFrequency.INTERVAL_DAYS && (!data.intervalDays || data.intervalDays < 1)) {
       ctx.addIssue({ code: 'custom', message: 'Validation.intervalDaysRequired', path: ['intervalDays'] });
     }
+
     if (data.frequency === RecurrenceFrequency.MONTHLY_DAYS && data.daysOfMonth.length === 0) {
       ctx.addIssue({ code: 'custom', message: 'Validation.daysOfMonthRequired', path: ['daysOfMonth'] });
     }
+
     if (data.hasEndDate && data.endDate && data.endDate <= data.startDate) {
       ctx.addIssue({ code: 'custom', message: 'Validation.endDateBeforeStart', path: ['endDate'] });
     }
@@ -125,7 +132,7 @@ export const transactionServerSchema = z.object({
   id: z.number().optional(),
   amount: z.number().positive(),
   eventDate: z.string().optional(),
-  description: z.string().min(1),
+  description: z.string().trim().min(1),
   accountId: z.number(),
   categoryId: z.number().optional(),
   subcategoryId: z.number().optional(),
@@ -138,7 +145,7 @@ export const recurringTransactionServerSchema = z.object({
   id: z.number().optional(),
   type: z.enum([TransactionType.INCOME, TransactionType.EXPENSE]),
   amount: z.number().positive(),
-  description: z.string(),
+  description: z.string().trim().min(1),
   accountId: z.number(),
   categoryId: z.number(),
   subcategoryId: z.number(),

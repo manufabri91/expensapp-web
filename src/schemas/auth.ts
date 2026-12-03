@@ -1,5 +1,18 @@
 import { z } from 'zod';
 
+const normalizeBooleanString = (value: unknown) => {
+
+  if (value === 'true') {
+    return true;
+  }
+
+  if (value === 'false') {
+    return false;
+  }
+
+  return value;
+};
+
 export const loginSchema = z.object({
   email: z.email('Validation.invalidEmail'),
   password: z.string().min(1, 'Validation.required'),
@@ -17,7 +30,7 @@ export const registrationRequestSchema = z.object({
   ...registrationFields,
   email: z.email('Validation.invalidEmail'),
   acceptedTerms: z.preprocess(
-    (value) => (value === 'true' ? true : value === 'false' ? false : value),
+    normalizeBooleanString,
     z.literal(true, { error: 'System.ERRORS.TERMS_NOT_ACCEPTED' })
   ),
 });

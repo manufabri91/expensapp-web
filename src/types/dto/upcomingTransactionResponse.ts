@@ -1,6 +1,12 @@
 import { RecurrenceFrequency } from '@/types/enums/recurrenceFrequency';
 
-export type UpcomingTransactionSourceType = 'RECURRING' | 'ONE_TIME';
+export const UpcomingTransactionSourceType = {
+  RECURRING: 'RECURRING',
+  ONE_TIME: 'ONE_TIME',
+} as const;
+
+export type UpcomingTransactionSourceType =
+  (typeof UpcomingTransactionSourceType)[keyof typeof UpcomingTransactionSourceType];
 
 export interface UpcomingTransactionItem {
   sourceType: UpcomingTransactionSourceType;

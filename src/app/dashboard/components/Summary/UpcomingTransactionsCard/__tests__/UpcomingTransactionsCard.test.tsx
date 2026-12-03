@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { UpcomingTransactionsCard } from '@/app/dashboard/components/Summary/UpcomingTransactionsCard';
+import { UpcomingTransactionSourceType } from '@/types/dto';
 import { buildUpcomingTransactionItem } from '@/utils/testFixtures/buildUpcomingTransactionItem';
 
 jest.mock('next-intl', () => ({
@@ -93,7 +94,7 @@ describe('UpcomingTransactionsCard', () => {
         total={-16.99}
         items={[
           buildUpcomingTransactionItem({
-            sourceType: 'RECURRING',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
             intervalDays: 45,
           }),
         ]}
@@ -112,7 +113,7 @@ describe('UpcomingTransactionsCard', () => {
         total={-16.99}
         items={[
           buildUpcomingTransactionItem({
-            sourceType: 'ONE_TIME',
+            sourceType: UpcomingTransactionSourceType.ONE_TIME,
             frequency: null,
             intervalDays: null,
             daysOfMonth: null,
@@ -134,9 +135,13 @@ describe('UpcomingTransactionsCard', () => {
         currency="EUR"
         total={-16.99}
         items={[
-          buildUpcomingTransactionItem({ sourceType: 'RECURRING', sourceId: 5, description: 'Recurring rent' }),
           buildUpcomingTransactionItem({
-            sourceType: 'ONE_TIME',
+            sourceType: UpcomingTransactionSourceType.RECURRING,
+            sourceId: 5,
+            description: 'Recurring rent',
+          }),
+          buildUpcomingTransactionItem({
+            sourceType: UpcomingTransactionSourceType.ONE_TIME,
             sourceId: 5,
             description: 'One-off purchase',
             frequency: null,

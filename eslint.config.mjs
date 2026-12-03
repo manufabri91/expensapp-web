@@ -1,5 +1,6 @@
 import eslintPluginNext from '@next/eslint-plugin-next';
 import eslintPluginImport from 'eslint-plugin-import';
+import eslintPluginJest from 'eslint-plugin-jest';
 // import eslintPluginTailwindcss from 'eslint-plugin-tailwindcss';
 import typescriptEslint from 'typescript-eslint';
 import * as fs from 'fs';
@@ -57,6 +58,8 @@ const configs = typescriptEslint.config(
           ignoreDeclarationSort: true,
         },
       ],
+      'import/newline-after-import': 'error',
+      'no-nested-ternary': 'error',
       'import/order': [
         'warn',
         {
@@ -87,6 +90,16 @@ const configs = typescriptEslint.config(
           },
         },
       ],
+    },
+  },
+  {
+    files: ['**/*.{test,spec}.{js,jsx,ts,tsx}', '**/__tests__/**/*.{js,jsx,ts,tsx}'],
+    plugins: {
+      jest: eslintPluginJest,
+    },
+    rules: {
+      'jest/padding-around-describe-blocks': 'error',
+      'jest/padding-around-test-blocks': 'error',
     },
   }
 );

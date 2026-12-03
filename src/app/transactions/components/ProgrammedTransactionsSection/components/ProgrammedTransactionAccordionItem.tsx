@@ -1,82 +1,117 @@
 'use client';
 
-import { Accordion } from '@heroui/react';
+import { Accordion, Chip } from '@heroui/react';
 import { isToday, parseISO } from 'date-fns';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { ReactNode } from 'react';
-import { Icon, Money } from '@/components';
-import { UpcomingTransactionItem } from '@/types/dto';
-import { Icon as IconName } from '@/types/enums/icon';
-import { RecurrenceFrequency } from '@/types/enums/recurrenceFrequency';
+import { Icon, Money, TypeBadge } from '@/components';
+import { RecurringTransactionResponse, UpcomingTransactionItem, UpcomingTransactionSourceType } from '@/types/dto';
+import { RecurrenceStatus } from '@/types/enums/recurrenceStatus';
 import { formatScheduleDescription } from '@/utils/recurrenceSchedule';
+import { PendingTransactionActions } from './PendingTransactionActions';
+import { adaptProgrammedTransaction, ProgrammedTransactionRowKind } from './programmedTransactionAdapter';
+import { RecurringTransactionActions } from './RecurringTransactionActions';
+import { useProgrammedTransactionLookups } from '../ProgrammedTransactionsLookupsContext';
+
+const DATE_FORMAT_OPTIONS = { year: '2-digit', month: '2-digit', day: '2-digit' } as const;
 
 interface ProgrammedTransactionAccordionItemProps {
   item: UpcomingTransactionItem;
-  currency?: string;
-  /**
-   * Row actions rendered inside the expandable panel. Left out for a RECURRING item whose full
-   * recurrence hasn't arrived yet (the two lists are fetched independently), so the row still
-   * renders but offers no action that would target a recurrence we can't see.
-   */
-  actions?: ReactNode;
+  onChanged: () => void;
 }
 
-export const ProgrammedTransactionAccordionItem = ({
-  item,
-  currency,
-  actions,
-}: ProgrammedTransactionAccordionItemProps) => {
-  const t = useTranslations('RecurringTransactions');
-  const format = useFormatter();
+const getStatusChipColor = (status: RecurrenceStatus): 'success' | 'warning' | 'default' => {
+  if (status === RecurrenceStatus.ACTIVE) {
+    return 'success';
+  }
+
+  if (status === RecurrenceStatus.PAUSED) {
+    return 'warning';
+  }
+
+  return 'default';
+};
+
+export const ProgrammedTransactionAccordionItem = ({ item, onChanged }: ProgrammedTransactionAccordionItemProps) => {
+  const translate = useTranslations('RecurringTransactions');
+  const formatter = useFormatter();
   const locale = useLocale();
-  // Null for an ended recurrence (endDate already passed, no occurrences left) - the same case
-  // RecurringTransactionAccordionItem handles via its own nullable `nextDueDate`.
-  const dueDate = item.date ? parseISO(item.date) : null;
-  // A RECURRING item's frequency/daysOfMonth are only nullable at the type level to accommodate
-  // ONE_TIME items sharing this DTO - for RECURRING items the backend always populates them, so
-  // it's safe to narrow them here once sourceType has been checked.
-  const scheduleText =
-    item.sourceType === 'RECURRING'
-      ? formatScheduleDescription(
-          {
-            frequency: item.frequency as RecurrenceFrequency,
-            intervalDays: item.intervalDays,
-            daysOfMonth: item.daysOfMonth ?? [],
-          },
-          t,
-          locale
-        )
-      : null;
+  const { accountsById, recurrencesById } = useProgrammedTransactionLookups();
+  const matchingRecurrence =
+    item.sourceType === UpcomingTransactionSourceType.RECURRING ? recurrencesById.get(item.sourceId) : undefined;
+
+  const rowData = adaptProgrammedTransaction(item, matchingRecurrence);
+  const currency = accountsById.get(item.accountId)?.currency;
+  const hasActions =
+    rowData.kind === ProgrammedTransactionRowKind.PENDING || rowData.kind === ProgrammedTransactionRowKind.RECURRENCE;
+
+  const getDueDateLabel = (dueDate: string | null): string => {
+    if (dueDate === null) {
+      return translate('ended');
+    }
+
+    const parsedDueDate = parseISO(dueDate);
+
+    if (isToday(parsedDueDate)) {
+      return translate('dueToday');
+    }
+
+    return translate('dueOn', {
+      date: formatter.dateTime(parsedDueDate, { month: 'short', day: 'numeric' }),
+    });
+  };
+
+  const getEndDateLabel = (recurrence: RecurringTransactionResponse): string => {
+    if (recurrence.endDate) {
+      return translate('endsOn', { date: formatter.dateTime(parseISO(recurrence.endDate), DATE_FORMAT_OPTIONS) });
+    }
+
+    return translate('noEndDate');
+  };
 
   return (
-    <Accordion.Item id={`${item.sourceType}-${item.sourceId}`}>
+    <Accordion.Item id={rowData.id}>
       <Accordion.Heading>
-        <Accordion.Trigger aria-label={item.description}>
+        <Accordion.Trigger aria-label={rowData.description}>
           <div className="flex w-full items-center justify-between gap-3 px-2">
             <div className="flex items-center gap-2">
-              <Icon iconName={item.categoryIconName as IconName} color={item.categoryColor} className="size-6" />
+              <Icon iconName={rowData.categoryIconName} color={rowData.categoryColor} className="size-6" />
               <div className="flex flex-col">
-                <span className="font-medium">{item.description}</span>
-                {scheduleText && <span className="text-muted text-xs">{scheduleText}</span>}
+                <span className="font-medium">{rowData.description}</span>
+                {rowData.schedule && (
+                  <span className="text-muted text-xs">
+                    {formatScheduleDescription(rowData.schedule, translate, locale)}
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex flex-col items-end">
-              <Money amount={item.signedAmount} currency={currency} locale={locale} className="text-md font-bold" />
-              <span className="text-muted text-xs">
-                {dueDate === null
-                  ? t('ended')
-                  : isToday(dueDate)
-                    ? t('dueToday')
-                    : t('dueOn', { date: format.dateTime(dueDate, { month: 'short', day: 'numeric' }) })}
-              </span>
+              {rowData.kind === ProgrammedTransactionRowKind.RECURRENCE && (
+                <div className="flex flex-row justify-end gap-2">
+                  <TypeBadge size="sm" type={rowData.recurrence.type} />
+                  <Chip size="sm" color={getStatusChipColor(rowData.recurrence.status)}>
+                    <Chip.Label>{translate(`status.${rowData.recurrence.status}`)}</Chip.Label>
+                  </Chip>
+                </div>
+              )}
+              <Money amount={rowData.signedAmount} currency={currency} locale={locale} className="text-md font-bold" />
+              <span className="text-muted text-sm">{getDueDateLabel(rowData.dueDate)}</span>
+              {rowData.kind === ProgrammedTransactionRowKind.RECURRENCE && (
+                <span className="text-muted text-sm">{getEndDateLabel(rowData.recurrence)}</span>
+              )}
             </div>
           </div>
         </Accordion.Trigger>
       </Accordion.Heading>
-      {actions && (
+      {hasActions && (
         <Accordion.Panel>
           <Accordion.Body>
-            <div className="flex flex-wrap items-center gap-2">{actions}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              {rowData.kind === ProgrammedTransactionRowKind.RECURRENCE ? (
+                <RecurringTransactionActions recurrence={rowData.recurrence} onChanged={onChanged} />
+              ) : (
+                <PendingTransactionActions transactionId={rowData.transactionId} onChanged={onChanged} />
+              )}
+            </div>
           </Accordion.Body>
         </Accordion.Panel>
       )}
