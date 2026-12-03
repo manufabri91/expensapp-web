@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { useAccounts } from '@/lib/providers/AccountsProvider';
 import { ProgrammedTransactionsResponse, RecurringTransactionResponse } from '@/types/dto';
 import { ProgrammedTransactionsCard } from './components/ProgrammedTransactionsCard';
+import { ProgrammedTransactionsLookupsProvider } from './ProgrammedTransactionsLookupsContext';
 import { useProgrammedTransactions } from './useProgrammedTransactions';
 import { useRecurringTransactions } from './useRecurringTransactions';
 
@@ -24,13 +25,6 @@ export const ProgrammedTransactionsSection = ({ initialProgrammedTransactions, i
   // buttons operate on - still comes from the recurring-transaction list.
   const { data: recurrences, mutate: mutateRecurrences } = useRecurringTransactions(initialRecurrences);
 
-  const accountsById = useMemo(() => new Map(accounts.map((account) => [account.id, account])), [accounts]);
-  const recurrencesById = useMemo(
-    () => new Map((recurrences ?? []).map((recurrence) => [recurrence.id, recurrence])),
-    [recurrences]
-  );
-  const lookups = useMemo(() => ({ accountsById, recurrencesById }), [accountsById, recurrencesById]);
-
   // Every row action can invalidate both lists (deleting a recurrence removes its occurrences;
   // confirming a pending transaction removes it from the programmed list), so revalidate both.
   const handleChanged = useCallback(() => {
@@ -41,23 +35,23 @@ export const ProgrammedTransactionsSection = ({ initialProgrammedTransactions, i
   const { expenses, incomes } = programmedTransactions ?? EMPTY_PROGRAMMED_TRANSACTIONS;
 
   return (
-    <div className="flex w-full flex-col gap-4 md:max-w-lg">
-      <ProgrammedTransactionsCard
-        title={t('title.payments')}
-        anchorId="programmed-payments"
-        items={expenses}
-        isLoading={isLoading}
-        lookups={lookups}
-        onChanged={handleChanged}
-      />
-      <ProgrammedTransactionsCard
-        title={t('title.incomes')}
-        anchorId="programmed-incomes"
-        items={incomes}
-        isLoading={isLoading}
-        lookups={lookups}
-        onChanged={handleChanged}
-      />
-    </div>
+    <ProgrammedTransactionsLookupsProvider accounts={accounts} recurrences={recurrences}>
+      <div className="flex w-full flex-col gap-4 md:max-w-lg">
+        <ProgrammedTransactionsCard
+          title={t('title.payments')}
+          anchorId="programmed-payments"
+          items={expenses}
+          isLoading={isLoading}
+          onChanged={handleChanged}
+        />
+        <ProgrammedTransactionsCard
+          title={t('title.incomes')}
+          anchorId="programmed-incomes"
+          items={incomes}
+          isLoading={isLoading}
+          onChanged={handleChanged}
+        />
+      </div>
+    </ProgrammedTransactionsLookupsProvider>
   );
 };

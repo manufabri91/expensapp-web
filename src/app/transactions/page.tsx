@@ -46,22 +46,20 @@ export default async function Transactions({ searchParams }: Props) {
   return (
     <TransactionsFiltersProvider initialFilters={{ size: 50, fromDate, toDate }}>
       <TransactionFormProvider>
-        <main className="max-w-[100vw] p-6">
-          <div className="flex items-end gap-4">
-            <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{t('title')}</h2>
-          </div>
-          <div className="flex flex-col gap-4 md:flex-row">
-            <Suspense fallback={<LoadingSummary />}>
-              <MonthSummary year={year} month={month} />
-            </Suspense>
-            <Suspense fallback={<CardSkeleton />}>
-              <ProgrammedTransactionsSectionServer />
-            </Suspense>
-          </div>
-          <Suspense fallback={<ListSkeleton rows={10} />}>
-            <TransactionsTableSection filters={initialTableFilters} noTransactionsMessage={t('noTransactions')} />
+        <div className="flex items-end gap-4">
+          <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{t('title')}</h2>
+        </div>
+        <div className="flex flex-col gap-4 md:flex-row">
+          <Suspense fallback={<LoadingSummary />}>
+            <MonthSummary year={year} month={month} />
           </Suspense>
-        </main>
+          <Suspense fallback={<CardSkeleton />}>
+            <ProgrammedTransactionsSectionServer />
+          </Suspense>
+        </div>
+        <Suspense fallback={<ListSkeleton rows={10} />}>
+          <TransactionsTableSection filters={initialTableFilters} noTransactionsMessage={t('noTransactions')} />
+        </Suspense>
       </TransactionFormProvider>
     </TransactionsFiltersProvider>
   );

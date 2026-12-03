@@ -1,5 +1,5 @@
 'use client';
-import { Drawer, Separator, type UseOverlayStateReturn } from '@heroui/react';
+import { Drawer, type UseOverlayStateReturn } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { DeleteAccountButton } from './DeleteAccountButton';

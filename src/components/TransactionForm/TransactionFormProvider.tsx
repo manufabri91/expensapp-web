@@ -19,14 +19,14 @@ interface TransactionFormContextProps {
 const TransactionFormContext = createContext<TransactionFormContextProps | undefined>(undefined);
 
 export const TransactionFormProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const overlayState = useOverlayState();
   const [transactionFormData, setTransactionFormData] = useState<TransactionResponse | undefined>();
   const [recurringFormData, setRecurringFormData] = useState<RecurringTransactionResponse | undefined>();
-  const [formMode, setFormMode] = useState<TransactionMode>('oneTime');
-  const overlayState = useOverlayState();
+  const [formMode, setFormMode] = useState<TransactionMode>(TransactionMode.ONE_TIME);
 
   const showTransactionForm = useMemo(
     () => (transaction?: TransactionResponse) => {
-      setFormMode('oneTime');
+      setFormMode(TransactionMode.ONE_TIME);
       setRecurringFormData(undefined);
       setTransactionFormData(transaction);
       overlayState.open();
@@ -36,7 +36,7 @@ export const TransactionFormProvider: React.FC<{ children: ReactNode }> = ({ chi
 
   const showRecurringTransactionForm = useMemo(
     () => (recurrence?: RecurringTransactionResponse) => {
-      setFormMode('recurring');
+      setFormMode(TransactionMode.RECURRING);
       setTransactionFormData(undefined);
       setRecurringFormData(recurrence);
       overlayState.open();
@@ -48,7 +48,7 @@ export const TransactionFormProvider: React.FC<{ children: ReactNode }> = ({ chi
     () => () => {
       setTransactionFormData(undefined);
       setRecurringFormData(undefined);
-      setFormMode('oneTime');
+      setFormMode(TransactionMode.ONE_TIME);
     },
     [setTransactionFormData, setRecurringFormData]
   );
@@ -66,15 +66,17 @@ export const TransactionFormProvider: React.FC<{ children: ReactNode }> = ({ chi
       }}
     >
       {children}
-      <TransactionForm />
+      {overlayState.isOpen && <TransactionForm />}
     </TransactionFormContext.Provider>
   );
 };
 
 export const useTransactionForm = (): TransactionFormContextProps => {
   const context = useContext(TransactionFormContext);
+
   if (!context) {
     throw new Error('useTransactionForm must be used within a TransactionFormProvider');
   }
+
   return context;
 };
