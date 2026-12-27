@@ -1,9 +1,9 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import LoadingSummary from '@/app/dashboard/components/Summary/loading';
 import { useFilteredTotals } from '@/app/transactions/components/FilteredTotalsSummary/useFilteredTotals';
 import { CurrencySummaryCardClient } from '@/components';
+import { CurrencyCardSkeleton } from '@/components/CurrencyCardSkeleton';
 import { useTransactionsFilters } from '@/lib/providers/TransactionFiltersProvider';
 import { CurrencySummaryResponse } from '@/types/dto';
 
@@ -17,7 +17,7 @@ export const FilteredTotalsCards = ({ fallbackTotals }: Props) => {
   const locale = useLocale();
 
   if (isLoading) {
-    return <LoadingSummary />;
+    return <CurrencyCardSkeleton />;
   }
 
   return (
