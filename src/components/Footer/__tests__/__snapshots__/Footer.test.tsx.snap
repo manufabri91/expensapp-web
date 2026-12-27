@@ -3,7 +3,7 @@
 exports[`Footer component should render correctly 1`] = `
 <div>
   <footer
-    class="mt-8 flex w-full flex-col items-center justify-center gap-1 pb-30 lg:py-3"
+    class="flex w-full flex-col items-center justify-center gap-1 pb-30 lg:py-3"
   >
     <a
       class="link"
