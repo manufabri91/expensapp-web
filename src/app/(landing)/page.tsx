@@ -6,7 +6,10 @@ import { Hero } from './components/Hero';
 
 export default function Landing() {
   return (
-    <section className="bg-gradient-to-r from-sky-500 to-green-500 dark:from-slate-800 dark:from-15% dark:via-sky-700 dark:to-green-700">
+    <section
+      id="landing"
+      className="bg-linear-to-r from-sky-500 to-green-500 dark:from-slate-800 dark:from-15% dark:via-sky-700 dark:to-green-700"
+    >
       <Hero />
       <WavesTop />
       <Features />

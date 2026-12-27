@@ -1,10 +1,10 @@
 import { endOfMonth, startOfMonth } from 'date-fns';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import LoadingSummary from '@/app/dashboard/components/Summary/loading';
 import { MonthSummary } from '@/app/transactions/components/MonthSummary';
 import { ProgrammedTransactionsSectionServer } from '@/app/transactions/components/ProgrammedTransactionsSection/ProgrammedTransactionsSectionServer';
 import { CardSkeleton, ListSkeleton } from '@/components';
+import { CurrencyCardSkeleton } from '@/components/CurrencyCardSkeleton';
 import { TransactionFormProvider } from '@/components/TransactionForm/TransactionFormProvider';
 import { TransactionsTableSection } from '@/components/TransactionsTable/TransactionsTableSection';
 import { TransactionsFiltersProvider } from '@/lib/providers/TransactionFiltersProvider';
@@ -50,12 +50,14 @@ export default async function Transactions({ searchParams }: Props) {
           <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">{t('title')}</h2>
         </div>
         <div className="flex flex-col gap-4 md:flex-row">
-          <Suspense fallback={<LoadingSummary />}>
+          <Suspense fallback={<CurrencyCardSkeleton />}>
             <MonthSummary year={year} month={month} />
           </Suspense>
-          <Suspense fallback={<CardSkeleton />}>
-            <ProgrammedTransactionsSectionServer />
-          </Suspense>
+          <div className="flex w-full flex-col gap-4 md:max-w-lg">
+            <Suspense fallback={<CardSkeleton />}>
+              <ProgrammedTransactionsSectionServer />
+            </Suspense>
+          </div>
         </div>
         <Suspense fallback={<ListSkeleton rows={10} />}>
           <TransactionsTableSection filters={initialTableFilters} noTransactionsMessage={t('noTransactions')} />
