@@ -59,7 +59,9 @@ export default async function RootLayout({ children }: PropsWithChildren) {
             <div className="relative flex h-screen flex-col">
               <AppProviders>
                 <Navbar />
-                <main className="container-full grow p-2 md:p-8">{children}</main>
+                <main className="container-full grow not-has-[#landing]:p-4 not-has-[#landing]:md:px-8 not-has-[#landing]:md:pt-8">
+                  {children}
+                </main>
               </AppProviders>
               <Footer />
             </div>

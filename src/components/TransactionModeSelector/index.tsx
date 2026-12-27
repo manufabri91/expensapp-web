@@ -17,8 +17,8 @@ interface Props {
 export const TransactionModeSelector = ({ initialValue, onSelect }: Props) => {
   const t = useTranslations('TransactionForm.mode');
   const options = [
-    { id: TransactionMode.ONE_TIME, label: t(TransactionMode.ONE_TIME), colorClass: 'before:bg-slate-500' },
-    { id: TransactionMode.RECURRING, label: t(TransactionMode.RECURRING), colorClass: 'before:bg-purple-500' },
+    { id: TransactionMode.ONE_TIME, label: t(TransactionMode.ONE_TIME), colorClass: 'bg-slate-500' },
+    { id: TransactionMode.RECURRING, label: t(TransactionMode.RECURRING), colorClass: 'bg-purple-500' },
   ];
 
   return (

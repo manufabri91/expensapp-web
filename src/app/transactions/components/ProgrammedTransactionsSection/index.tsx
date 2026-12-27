@@ -36,22 +36,20 @@ export const ProgrammedTransactionsSection = ({ initialProgrammedTransactions, i
 
   return (
     <ProgrammedTransactionsLookupsProvider accounts={accounts} recurrences={recurrences}>
-      <div className="flex w-full flex-col gap-4 md:max-w-lg">
-        <ProgrammedTransactionsCard
-          title={t('title.payments')}
-          anchorId="programmed-payments"
-          items={expenses}
-          isLoading={isLoading}
-          onChanged={handleChanged}
-        />
-        <ProgrammedTransactionsCard
-          title={t('title.incomes')}
-          anchorId="programmed-incomes"
-          items={incomes}
-          isLoading={isLoading}
-          onChanged={handleChanged}
-        />
-      </div>
+      <ProgrammedTransactionsCard
+        title={t('title.payments')}
+        anchorId="programmed-payments"
+        items={expenses}
+        isLoading={isLoading}
+        onChanged={handleChanged}
+      />
+      <ProgrammedTransactionsCard
+        title={t('title.incomes')}
+        anchorId="programmed-incomes"
+        items={incomes}
+        isLoading={isLoading}
+        onChanged={handleChanged}
+      />
     </ProgrammedTransactionsLookupsProvider>
   );
 };

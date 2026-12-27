@@ -1,27 +1,51 @@
 import { FieldError, InputGroup, Label, ListBox, Select, Switch, TextField } from '@heroui/react';
 import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import type { Key } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { TransactionMode } from '@/components/TransactionModeSelector';
 import { useTrySystemTranslations } from '@/hooks/useTrySystemTranslations';
 import { useCategories } from '@/lib/providers/CategoriesProvider';
+import { parseNumericKey } from '@/lib/utils/parseNumericKey';
 import { TransactionType } from '@/types/enums/transactionType';
 import { TransactionScheduleFields } from './TransactionScheduleFields';
 import { TransactionFormValues } from '../types';
 
-export const TransactionDetailsFields = ({
-  mode,
-  onTotalsChange,
-}: {
+interface TransactionDetailsFieldsProps {
   mode: TransactionMode;
   onTotalsChange: () => void;
-}) => {
+}
+
+export const TransactionDetailsFields = ({ mode, onTotalsChange }: TransactionDetailsFieldsProps) => {
   const t = useTranslations();
   const { control, setValue } = useFormContext<TransactionFormValues>();
   const [watchedType, watchedCategory] = useWatch({ control, name: ['type', 'category'] });
   const { categories, subcategories } = useCategories();
   const trySystemTranslations = useTrySystemTranslations();
+
   const isTransfer = watchedType === TransactionType.TRANSFER;
-  const filteredSubcategories = subcategories.filter((subcategory) => subcategory.parentCategoryId === watchedCategory);
+
+  const filteredCategories = useMemo(
+    () => categories.filter((category) => category.type === watchedType),
+    [categories, watchedType]
+  );
+
+  const filteredSubcategories = useMemo(
+    () => subcategories.filter((subcategory) => subcategory.parentCategoryId === watchedCategory),
+    [subcategories, watchedCategory]
+  );
+
+  const handleCategoryChange = (key: Key | Key[] | null, onChange: (value?: number) => void) => {
+    const categoryId = parseNumericKey(key);
+    onChange(categoryId);
+
+    const firstSubcategory = categoryId ? subcategories.find((sub) => sub.parentCategoryId === categoryId) : undefined;
+
+    setValue('subcategory', firstSubcategory?.id, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
 
   return (
     <>
@@ -47,7 +71,9 @@ export const TransactionDetailsFields = ({
           )}
         />
       )}
+
       <TransactionScheduleFields mode={mode} focusDateOnMount={isTransfer} />
+
       {!isTransfer && (
         <>
           <Controller
@@ -58,12 +84,8 @@ export const TransactionDetailsFields = ({
                 isRequired
                 variant="secondary"
                 isInvalid={fieldState.invalid}
-                selectedKey={field.value?.toString()}
-                onSelectionChange={(key) => {
-                  const categoryId = key ? Number(key) : undefined;
-                  field.onChange(categoryId);
-                  setValue('subcategory', undefined, { shouldDirty: true });
-                }}
+                value={field.value?.toString() ?? null}
+                onChange={(key) => handleCategoryChange(key, field.onChange)}
                 onBlur={field.onBlur}
                 placeholder={t('TransactionForm.selectCategory')}
               >
@@ -74,13 +96,11 @@ export const TransactionDetailsFields = ({
                 </Select.Trigger>
                 <Select.Popover>
                   <ListBox>
-                    {categories
-                      .filter((category) => category.type === watchedType)
-                      .map((category) => (
-                        <ListBox.Item key={category.id} id={category.id.toString()} textValue={category.name}>
-                          {category.name}
-                        </ListBox.Item>
-                      ))}
+                    {filteredCategories.map((category) => (
+                      <ListBox.Item key={category.id} id={category.id.toString()} textValue={category.name}>
+                        {category.name}
+                      </ListBox.Item>
+                    ))}
                   </ListBox>
                 </Select.Popover>
                 {fieldState.error?.message && <FieldError>{t(fieldState.error.message)}</FieldError>}
@@ -94,11 +114,11 @@ export const TransactionDetailsFields = ({
             render={({ field, fieldState }) => (
               <Select
                 isRequired
-                isDisabled={!watchedCategory}
+                isDisabled={!watchedCategory || filteredSubcategories.length === 0}
                 variant="secondary"
                 isInvalid={fieldState.invalid}
-                selectedKey={field.value?.toString()}
-                onSelectionChange={(key) => field.onChange(key ? Number(key) : undefined)}
+                value={field.value?.toString() ?? null}
+                onChange={(key) => field.onChange(parseNumericKey(key))}
                 onBlur={field.onBlur}
                 placeholder={t('TransactionForm.selectSubcategory')}
               >
@@ -109,15 +129,14 @@ export const TransactionDetailsFields = ({
                 </Select.Trigger>
                 <Select.Popover>
                   <ListBox>
-                    {filteredSubcategories.map((subcategory) => (
-                      <ListBox.Item
-                        key={subcategory.id}
-                        id={subcategory.id.toString()}
-                        textValue={trySystemTranslations(subcategory.name)}
-                      >
-                        {trySystemTranslations(subcategory.name)}
-                      </ListBox.Item>
-                    ))}
+                    {filteredSubcategories.map((subcategory) => {
+                      const translatedName = trySystemTranslations(subcategory.name);
+                      return (
+                        <ListBox.Item key={subcategory.id} id={subcategory.id.toString()} textValue={translatedName}>
+                          {translatedName}
+                        </ListBox.Item>
+                      );
+                    })}
                   </ListBox>
                 </Select.Popover>
                 {fieldState.error?.message && <FieldError>{t(fieldState.error.message)}</FieldError>}
@@ -134,8 +153,8 @@ export const TransactionDetailsFields = ({
                   size="sm"
                   isSelected={field.value}
                   onChange={(selected: boolean) => {
-                    onTotalsChange();
                     field.onChange(selected);
+                    onTotalsChange();
                   }}
                 >
                   <Switch.Content>
